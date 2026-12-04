@@ -12,6 +12,7 @@ use App\Models\ServerTrojan;
 use App\Models\ServerVmess;
 use App\Models\ServerVless;
 use App\Models\ServerAnytls;
+use App\Models\ServerFlowtls;
 use App\Models\ServerV2node;
 use App\Models\Stat;
 use App\Models\StatServer;
@@ -107,19 +108,32 @@ class StatController extends Controller
         ];
     }
 
-    public function getServerLastRank()
+    /**
+     * 返回协议类型 → 节点列表（仅一级节点）的映射。
+     *
+     * 抽成方法而不是在两个排行接口里各写一份：历史上两处副本都漏过
+     * 新协议（anytls、flowtls），症状是仪表盘整个白屏。
+     * **新增协议时只改这里一处。**
+     */
+    private function serverMap(): array
     {
-        $servers = [
+        return [
             'shadowsocks' => ServerShadowsocks::where('parent_id', null)->get()->toArray(),
             'v2ray' => ServerVmess::where('parent_id', null)->get()->toArray(),
             'trojan' => ServerTrojan::where('parent_id', null)->get()->toArray(),
             'vmess' => ServerVmess::where('parent_id', null)->get()->toArray(),
             'vless' => ServerVless::where('parent_id', null)->get()->toArray(),
             'tuic' => ServerTuic::where('parent_id', null)->get()->toArray(),
-            'hysteria'=> ServerHysteria::where('parent_id', null)->get()->toArray(),
+            'hysteria' => ServerHysteria::where('parent_id', null)->get()->toArray(),
             'anytls' => ServerAnytls::where('parent_id', null)->get()->toArray(),
-            'v2node' => ServerV2node::where('parent_id', null)->get()->toArray()
+            'flowtls' => ServerFlowtls::where('parent_id', null)->get()->toArray(),
+            'v2node' => ServerV2node::where('parent_id', null)->get()->toArray(),
         ];
+    }
+
+    public function getServerLastRank()
+    {
+        $servers = $this->serverMap();
         $startAt = strtotime('-1 day', strtotime(date('Y-m-d')));
         $endAt = strtotime(date('Y-m-d'));
         $statistics = StatServer::select([
@@ -137,7 +151,12 @@ class StatController extends Controller
             ->get()
             ->toArray();
         foreach ($statistics as $k => $v) {
-            foreach ($servers[$v['server_type']] as $server) {
+            // **必须容错**：$servers 里没有的类型会让 $servers[...] 为 null，
+            // foreach(null) 在 PHP 8 直接抛 TypeError，整个仪表盘白屏。
+            // 历史上每加一个协议（anytls / flowtls / v2node）都会踩一次，
+            // 所以这里既查 map 也接受缺失。
+            $statistics[$k]['server_name'] = $v['server_type'] . '-' . $v['server_id'];
+            foreach ($servers[$v['server_type']] ?? [] as $server) {
                 if ($server['id'] === $v['server_id']) {
                     $statistics[$k]['server_name'] = $server['name'];
                 }
@@ -152,17 +171,7 @@ class StatController extends Controller
 
     public function getServerTodayRank()
     {
-        $servers = [
-            'shadowsocks' => ServerShadowsocks::where('parent_id', null)->get()->toArray(),
-            'v2ray' => ServerVmess::where('parent_id', null)->get()->toArray(),
-            'trojan' => ServerTrojan::where('parent_id', null)->get()->toArray(),
-            'vmess' => ServerVmess::where('parent_id', null)->get()->toArray(),
-            'vless' => ServerVless::where('parent_id', null)->get()->toArray(),
-            'tuic' => ServerTuic::where('parent_id', null)->get()->toArray(),
-            'hysteria'=> ServerHysteria::where('parent_id', null)->get()->toArray(),
-            'anytls' => ServerAnytls::where('parent_id', null)->get()->toArray(),
-            'v2node' => ServerV2node::where('parent_id', null)->get()->toArray()
-        ];
+        $servers = $this->serverMap();
         $startAt = strtotime(date('Y-m-d'));
         $endAt = time();
         $statistics = StatServer::select([
@@ -180,7 +189,12 @@ class StatController extends Controller
             ->get()
             ->toArray();
         foreach ($statistics as $k => $v) {
-            foreach ($servers[$v['server_type']] as $server) {
+            // **必须容错**：$servers 里没有的类型会让 $servers[...] 为 null，
+            // foreach(null) 在 PHP 8 直接抛 TypeError，整个仪表盘白屏。
+            // 历史上每加一个协议（anytls / flowtls / v2node）都会踩一次，
+            // 所以这里既查 map 也接受缺失。
+            $statistics[$k]['server_name'] = $v['server_type'] . '-' . $v['server_id'];
+            foreach ($servers[$v['server_type']] ?? [] as $server) {
                 if ($server['id'] === $v['server_id']) {
                     $statistics[$k]['server_name'] = $server['name'];
                 }

@@ -512,6 +512,50 @@ class Helper
     }
 
     /**
+     * FlowTLS 分享链接。
+     *
+     * 格式：
+     *   flowtls://<password>@<host>:<port>?sni=..&up_mbps=..&down_mbps=..#<名称>
+     *
+     * 与 anytls:// / hysteria2:// 同构（password 在前、host:port 在后），
+     * 这样各家客户端与订阅生成器不需要为新协议特殊处理。
+     *
+     * password 就是用户 uuid —— FlowTLS 服务端把「命中的凭据」当作
+     * 路由层的 user 标识，所以 uuid 必须原样传过去，计费与限速才按用户生效。
+     *
+     * 只输出**有值**的参数：客户端对缺失字段会用默认值
+     * （带宽默认 1000 Mbps、握手默认 symbolic、UDP 默认开启），
+     * 写一个空串反而可能让内核拒绝启动。
+     */
+    public static function buildFlowtlsUri($password, $server)
+    {
+        $query = [];
+
+        if (!empty($server['server_name'])) {
+            $query['sni'] = $server['server_name'];
+        }
+        if (!empty($server['up_mbps'])) {
+            $query['up_mbps'] = (int)$server['up_mbps'];
+        }
+        if (!empty($server['down_mbps'])) {
+            $query['down_mbps'] = (int)$server['down_mbps'];
+        }
+        // 面板里配了固定 ISN 标记才下发；留空表示两端各自从 password 派生
+        if (!empty($server['isn_mark'])) {
+            $query['isn_mark'] = (int)$server['isn_mark'];
+        }
+
+        $host = self::formatHost($server['host']);
+        $name = rawurlencode($server['name']);
+        $uri = "flowtls://" . rawurlencode($password) . "@{$host}:{$server['port']}";
+        if (!empty($query)) {
+            $uri .= '?' . http_build_query($query);
+        }
+
+        return $uri . "#{$name}\r\n";
+    }
+
+    /**
      * Generate ECH (Encrypted Client Hello) key pair for sing-box.
      * Produces ech_key (MarshalECHKeys format, for server inbound)
      * and ech_config (ECHConfigList, for client outbound).
