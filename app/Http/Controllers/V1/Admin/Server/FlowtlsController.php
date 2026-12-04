@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Http\Controllers\V1\Admin\Server;
+
+use App\Http\Controllers\Controller;
+use App\Models\ServerFlowtls;
+use Illuminate\Http\Request;
+
+/**
+ * FlowTLS 节点后台管理。
+ *
+ * 刻意与 AnyTLSController 保持同构（相同的动作、相同的错误文案），
+ * 这样前端与运维习惯都不需要重新学习，代码评审也只需看字段差异。
+ */
+class FlowtlsController extends Controller
+{
+    public function save(Request $request)
+    {
+        $params = $request->validate([
+            'show' => '',
+            'name' => 'required',
+            'group_id' => 'required|array',
+            'route_id' => 'nullable|array',
+            'parent_id' => 'nullable|integer',
+            'host' => 'required',
+            'port' => 'required',
+            'server_port' => 'required',
+            'tags' => 'nullable|array',
+            'rate' => 'required|numeric',
+            'server_name' => 'nullable',
+            'up_mbps' => 'nullable|integer|min:0',
+            'down_mbps' => 'nullable|integer|min:0',
+            // ISN 标记留空表示「按每条密码自动派生」，这是推荐值。
+            // 填了就必须是 1..65535：0 在协议层表示「未配置」。
+            'isn_mark' => 'nullable|integer|min:1|max:65535',
+        ]);
+
+        if ($request->input('id')) {
+            $server = ServerFlowtls::find($request->input('id'));
+            if (!$server) {
+                abort(500, '服务器不存在');
+            }
+            try {
+                $server->update($params);
+            } catch (\Exception $e) {
+                abort(500, '保存失败');
+            }
+            return response([
+                'data' => true
+            ]);
+        }
+
+        if (!ServerFlowtls::create($params)) {
+            abort(500, '创建失败');
+        }
+
+        return response([
+            'data' => true
+        ]);
+    }
+
+    public function drop(Request $request)
+    {
+        if ($request->input('id')) {
+            $server = ServerFlowtls::find($request->input('id'));
+            if (!$server) {
+                abort(500, '节点ID不存在');
+            }
+        }
+        return response([
+            'data' => $server->delete()
+        ]);
+    }
+
+    public function update(Request $request)
+    {
+        $request->validate([
+            'show' => 'in:0,1'
+        ], [
+            'show.in' => '显示状态格式不正确'
+        ]);
+        $params = $request->only([
+            'show',
+        ]);
+
+        $server = ServerFlowtls::find($request->input('id'));
+
+        if (!$server) {
+            abort(500, '该服务器不存在');
+        }
+        try {
+            $server->update($params);
+        } catch (\Exception $e) {
+            abort(500, '保存失败');
+        }
+
+        return response([
+            'data' => true
+        ]);
+    }
+
+    public function copy(Request $request)
+    {
+        $server = ServerFlowtls::find($request->input('id'));
+        if (!$server) {
+            abort(500, '服务器不存在');
+        }
+        // 复制出来的节点默认隐藏：与其它协议一致，避免重复节点立刻挤进订阅。
+        $server->show = 0;
+        if (!ServerFlowtls::create($server->toArray())) {
+            abort(500, '复制失败');
+        }
+
+        return response([
+            'data' => true
+        ]);
+    }
+}

@@ -294,6 +294,26 @@ class UniProxyController extends Controller
                     'padding_scheme' => $this->nodeInfo->padding_scheme
                 ];
                 break;
+            case 'flowtls':
+                // 下发给 V2bX 的节点参数。
+                //
+                // **不含 password**：FlowTLS 的凭据按用户下发
+                // （用户 uuid 就是密码），V2bX 从 /user 接口拿到用户列表后
+                // 逐个 AddUsers。节点级密码会让所有用户共用一条凭据，
+                // 计费与限速会整体失效。
+                //
+                // isn_mark 留空时两端各自从 password 派生，自动一致；
+                // 只有需要与已冻结的部署对齐时才在这里下发固定值。
+                $response = [
+                    'server_port' => $this->nodeInfo->server_port,
+                    'server_name' => $this->nodeInfo->server_name,
+                    'up_mbps' => (int)$this->nodeInfo->up_mbps,
+                    'down_mbps' => (int)$this->nodeInfo->down_mbps,
+                ];
+                if ((int)$this->nodeInfo->isn_mark > 0) {
+                    $response['isn_mark'] = (int)$this->nodeInfo->isn_mark;
+                }
+                break;
         }
         $response['base_config'] = [
             'push_interval' => (int)config('v2board.server_push_interval', 60),

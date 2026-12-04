@@ -90,6 +90,14 @@ class AdminRoute
                 $router->post('copy', 'V1\\Admin\\Server\\AnyTLSController@copy');
             });
             $router->group([
+                'prefix' => 'server/flowtls'
+            ], function ($router) {
+                $router->post('save', 'V1\\Admin\\Server\\FlowtlsController@save');
+                $router->post('drop', 'V1\\Admin\\Server\\FlowtlsController@drop');
+                $router->post('update', 'V1\\Admin\\Server\\FlowtlsController@update');
+                $router->post('copy', 'V1\\Admin\\Server\\FlowtlsController@copy');
+            });
+            $router->group([
                 'prefix' => 'server/v2node'
             ], function ($router) {
                 $router->post('save', 'V1\\Admin\\Server\\V2nodeController@save');

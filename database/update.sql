@@ -806,6 +806,28 @@ CREATE TABLE `v2_server_anytls` (
                                       PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE `v2_server_flowtls` (
+                                      `id` int(11) NOT NULL AUTO_INCREMENT,
+                                      `group_id` varchar(255) NOT NULL,
+                                      `route_id` varchar(255) DEFAULT NULL,
+                                      `name` varchar(255) NOT NULL,
+                                      `parent_id` int(11) DEFAULT NULL,
+                                      `host` varchar(255) NOT NULL,
+                                      `port` varchar(11) NOT NULL,
+                                      `server_port` int(11) NOT NULL,
+                                      `tags` varchar(255) DEFAULT NULL,
+                                      `rate` varchar(11) NOT NULL,
+                                      `show` tinyint(1) NOT NULL DEFAULT '0',
+                                      `sort` int(11) DEFAULT NULL,
+                                      `server_name` varchar(64) DEFAULT NULL,
+                                      `up_mbps` int(11) NOT NULL DEFAULT '0' COMMENT 'Brutal上行带宽(Mbps)',
+                                      `down_mbps` int(11) NOT NULL DEFAULT '0' COMMENT 'Brutal下行带宽(Mbps)',
+                                      `isn_mark` int(11) DEFAULT NULL COMMENT 'TCP ISN分流标记,留空按密码派生',
+                                      `created_at` int(11) NOT NULL,
+                                      `updated_at` int(11) NOT NULL,
+                                      PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 ALTER TABLE `v2_user`
 ADD UNIQUE `token` (`token`);
 

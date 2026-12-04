@@ -75,6 +75,10 @@ class Singbox
                     $anytlsConfig = $this->buildAnyTLS($this->user['uuid'], $item);
                     $proxies[] = $anytlsConfig;
                     break;
+                case 'flowtls':
+                    $flowtlsConfig = $this->buildFlowtls($this->user['uuid'], $item);
+                    $proxies[] = $flowtlsConfig;
+                    break;
                 case 'hysteria':
                     $hysteriaConfig = $this->buildHysteria($this->user['uuid'], $item, $this->user);
                     $proxies[] = $hysteriaConfig;
@@ -353,6 +357,36 @@ class Singbox
         ];
         $array['tls']['server_name'] = $server['server_name'] ?? ($tlsSettings['server_name'] ?? '');
 
+        return $array;
+    }
+
+    /**
+     * FlowTLS 出站配置。
+     *
+     * 密码就是用户 uuid（与 hysteria2 / anytls 一致），所以同一个 uuid
+     * 既能生成订阅、也是服务端识别用户的唯一凭据。
+     *
+     * **不输出 tls 块**：FlowTLS 外层是伪 TLS（自签、由 AEAD 保证安全），
+     * 内层 QUIC 也是自签，写 tls.enabled 会让 sing-box 要求真证书握手，
+     * 直接连不上。server_name 只影响伪 ClientHello 的外观。
+     */
+    protected function buildFlowtls($password, $server)
+    {
+        $array = [];
+        $array['tag'] = $server['name'];
+        $array['type'] = 'flowtls';
+        $array['server'] = $server['host'];
+        $array['server_port'] = (int)$server['port'];
+        $array['password'] = $password;
+        if (!empty($server['server_name'])) {
+            $array['sni'] = $server['server_name'];
+        }
+        if (!empty($server['up_mbps'])) {
+            $array['up_mbps'] = (int)$server['up_mbps'];
+        }
+        if (!empty($server['down_mbps'])) {
+            $array['down_mbps'] = (int)$server['down_mbps'];
+        }
         return $array;
     }
 

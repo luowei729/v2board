@@ -13,6 +13,7 @@ use App\Models\ServerVmess;
 use App\Models\ServerTrojan;
 use App\Models\ServerTuic;
 use App\Models\ServerAnytls;
+use App\Models\ServerFlowtls;
 use App\Utils\CacheKey;
 use App\Utils\Helper;
 use Illuminate\Support\Facades\Cache;
@@ -191,6 +192,28 @@ class ServerService
         return $servers;
     }
 
+    public function getAvailableFlowtls(User $user)
+    {
+        $servers = [];
+        $model = ServerFlowtls::orderBy('sort', 'ASC');
+        $flowtls = $model->get()->keyBy('id');
+        foreach ($flowtls as $key => $v) {
+            if (!$v['show']) continue;
+            $flowtls[$key]['type'] = 'flowtls';
+            $flowtls[$key]['last_check_at'] = Cache::get(CacheKey::get('SERVER_FLOWTLS_LAST_CHECK_AT', $v['id']));
+            if (!in_array($user->group_id, $v['group_id'])) continue;
+            if (strpos($v['port'], '-') !== false) {
+                $flowtls[$key]['port'] = Helper::randomPort($v['port']);
+            }
+            if (isset($flowtls[$v['parent_id']])) {
+                $flowtls[$key]['last_check_at'] = Cache::get(CacheKey::get('SERVER_FLOWTLS_LAST_CHECK_AT', $v['parent_id']));
+                $flowtls[$key]['created_at'] = $flowtls[$v['parent_id']]['created_at'];
+            }
+            $servers[] = $flowtls[$key]->toArray();
+        }
+        return $servers;
+    }
+
     public function getAvailableV2node(User $user)
     {
         $servers = [];
@@ -236,6 +259,7 @@ class ServerService
             $this->getAvailableHysteria($user),
             $this->getAvailableVless($user),
             $this->getAvailableAnyTLS($user),
+            $this->getAvailableFlowtls($user),
             $this->getAvailableV2node($user)
         );
         $tmp = array_column($servers, 'sort');
@@ -382,6 +406,17 @@ class ServerService
         return $servers;
     }
 
+    public function getAllFlowtls()
+    {
+        $servers = ServerFlowtls::orderBy('sort', 'ASC')
+            ->get()
+            ->toArray();
+        foreach ($servers as $k => $v) {
+            $servers[$k]['type'] = 'flowtls';
+        }
+        return $servers;
+    }
+
     public function getAllV2node()
     {
         $servers = ServerV2node::orderBy('sort', 'ASC')
@@ -435,6 +470,7 @@ class ServerService
             $this->getAllHysteria(),
             $this->getAllVLess(),
             $this->getAllAnyTLS(),
+            $this->getAllFlowtls(),
             $this->getAllV2node()
         );
         $this->mergeData($servers);
@@ -477,6 +513,8 @@ class ServerService
                 return ServerVless::find($serverId);
             case 'anytls':
                 return ServerAnytls::find($serverId);
+            case 'flowtls':
+                return ServerFlowtls::find($serverId);
             default:
                 return false;
         }
