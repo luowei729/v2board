@@ -106857,7 +106857,10 @@ callFlowtls: function(e, t, n) {
                     value: ""
                 },
                 "\u65e0"), n.map(t=>{
-                    if ("anytls" === t.type && t.id !== e.id) return y.a.createElement(N["a"].Option, {
+                    // 父节点只在本协议内选：与 tuic / hysteria / anytls 表单一致。
+                    // 这里曾经误写成 "anytls"，导致 FlowTLS 节点的父节点列表
+                    // 里只出现 AnyTLS 节点、FlowTLS 节点一个都不显示。
+                    if ("flowtls" === t.type && t.id !== e.id) return y.a.createElement(N["a"].Option, {
                         key: Math.random(),
                         value: t.id
                     },
