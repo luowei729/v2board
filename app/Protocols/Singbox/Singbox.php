@@ -433,26 +433,36 @@ class Singbox
         }
         $array['tls'] = $tlsConfig;
 
-        if ($server['network'] === 'tcp') {
-            $tcpSettings = $server['network_settings'];
-            if (isset($tcpSettings['header']['type']) && $tcpSettings['header']['type'] == 'http') $array['transport']['type'] = $tcpSettings['header']['type'];
-            if (isset($tcpSettings['header']['request']['headers']['Host'])) $array['transport']['host'] = $tcpSettings['header']['request']['headers']['Host'];
-            if (isset($tcpSettings['header']['request']['path'][0])) $array['transport']['path'] = $tcpSettings['header']['request']['path'][0];
+        // ---- 传输层（tcp/ws/grpc）----
+        //
+        // **整段用 network 的存在性兜住**：v2_server_anytls 表没有
+        // network / network_settings 两列（anytls 本来就是「单流复用，
+        // 只有 TLS」的协议，没有可选传输层）。裸访问会让每个 anytls
+        // 节点都抛 `Undefined array key "network"`，整份订阅 500。
+        $network = $server['network'] ?? '';
+        $networkSettings = $server['network_settings'] ?? null;
+        if ($network === 'tcp') {
+            if (is_array($networkSettings)) {
+                $tcpSettings = $networkSettings;
+                if (isset($tcpSettings['header']['type']) && $tcpSettings['header']['type'] == 'http') $array['transport']['type'] = $tcpSettings['header']['type'];
+                if (isset($tcpSettings['header']['request']['headers']['Host'])) $array['transport']['host'] = $tcpSettings['header']['request']['headers']['Host'];
+                if (isset($tcpSettings['header']['request']['path'][0])) $array['transport']['path'] = $tcpSettings['header']['request']['path'][0];
+            }
         }
-        if ($server['network'] === 'ws') {
-            $array['transport']['type'] ='ws';
-            if ($server['network_settings']) {
-                $wsSettings = $server['network_settings'];
+        if ($network === 'ws') {
+            $array['transport']['type'] = 'ws';
+            if (is_array($networkSettings)) {
+                $wsSettings = $networkSettings;
                 if (isset($wsSettings['path']) && !empty($wsSettings['path'])) $array['transport']['path'] = $wsSettings['path'];
                 if (isset($wsSettings['headers']['Host']) && !empty($wsSettings['headers']['Host'])) $array['transport']['headers'] = ['Host' => array($wsSettings['headers']['Host'])];
                 $array['transport']['max_early_data'] = 2048;
                 $array['transport']['early_data_header_name'] = 'Sec-WebSocket-Protocol';
             }
         }
-        if ($server['network'] === 'grpc') {
-            $array['transport']['type'] ='grpc';
-            if ($server['network_settings']) {
-                $grpcSettings = $server['network_settings'];
+        if ($network === 'grpc') {
+            $array['transport']['type'] = 'grpc';
+            if (is_array($networkSettings)) {
+                $grpcSettings = $networkSettings;
                 if (isset($grpcSettings['serviceName'])) $array['transport']['service_name'] = $grpcSettings['serviceName'];
             }
         }
