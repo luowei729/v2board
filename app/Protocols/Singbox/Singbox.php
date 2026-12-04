@@ -222,7 +222,10 @@ class Singbox
             $tlsConfig['enabled'] = true;
             $array['flow'] = !empty($server['flow']) ? $server['flow'] : "";
             $tlsSettings = $server['tls_settings'] ?? [];
-            if ($server['tls_settings']) {
+            // 同 buildAnyTLS：一律用 !empty 而不是裸访问。
+            // vless 表里确实有 tls_settings 列，但该列为 NULL 时
+            // PHP 会在某些路径上把 null 当数组下标用，同样会抛错。
+            if (!empty($server['tls_settings'])) {
                 $tlsConfig['insecure'] = ($tlsSettings['allow_insecure'] ?? 0) == 1 ? true : false;
                 $tlsConfig['server_name'] = $tlsSettings['server_name'] ?? null;
                 if ($server['tls'] == 2) {
@@ -410,8 +413,13 @@ class Singbox
             ],
             'server_name' => $server['server_name'] ?? ($tlsSettings['server_name'] ?? '')
         ];
-        if ($server['tls_settings']) {
-            if ($server['tls'] == 2) {
+        // **必须用 ?? 兜底**：ServerAnytls 表里没有 tls_settings 列
+        // （它只有 insecure / server_name 两个独立字段），而这条分支对
+        // 任何 anytls 节点都会执行 —— 直接访问会让整份 sing-box 订阅 500
+        // （Undefined array key "tls_settings"），nobody 能订阅成功。
+        // 只在确实配了 reality 的节点上才展开下面那段。
+        if (!empty($server['tls_settings'])) {
+            if (($server['tls'] ?? 0) == 2) {
                 $tlsConfig['reality'] = [
                     'enabled' => true,
                     'public_key' => $tlsSettings['public_key'],
