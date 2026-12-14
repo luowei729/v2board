@@ -369,9 +369,13 @@ class Singbox
      * 密码就是用户 uuid（与 hysteria2 / anytls 一致），所以同一个 uuid
      * 既能生成订阅、也是服务端识别用户的唯一凭据。
      *
-     * **不输出 tls 块**：FlowTLS 外层是伪 TLS（自签、由 AEAD 保证安全），
-     * 内层 QUIC 也是自签，写 tls.enabled 会让 sing-box 要求真证书握手，
-     * 直接连不上。server_name 只影响伪 ClientHello 的外观。
+     * **不输出 tls 块**：FlowTLS 外层是伪 TLS（由 AEAD 保证安全），
+     * sing-box 的 flowtls 出站不认识外层 tls.enabled（会直接连不上）。
+     * 但内层 QUIC 握手仍然是真 TLS，因此面板的「允许不安全」开关以顶层
+     * `insecure` 字段下发，定义与 anytls 的 tls.insecure 完全一致：
+     *   - insecure=true  → 不校验证书（自签证书场景，面板选「是」）
+     *   - insecure=false → 要求校验证书（面板选「否」）
+     * server_name 同时作为伪 ClientHello 的 SNI 与证书校验的 ServerName。
      */
     protected function buildFlowtls($password, $server)
     {
@@ -381,6 +385,11 @@ class Singbox
         $array['server'] = $server['host'];
         $array['server_port'] = (int)$server['port'];
         $array['password'] = $password;
+        // 与 anytls 的 tls.insecure 同义：true=不校验，false=校验证书。
+        // FlowTLS 历史实现一直跳过内层证书校验，且服务端默认是自签证书；
+        // 列缺失（未跑迁移）或旧记录为空时沿用历史默认 1，避免升级后所有
+        // 老节点突然校验失败；面板选「否」保存后才是显式 0（严格校验）。
+        $array['insecure'] = ($server['insecure'] ?? 1) == 1 ? true : false;
         if (!empty($server['server_name'])) {
             $array['sni'] = $server['server_name'];
         }

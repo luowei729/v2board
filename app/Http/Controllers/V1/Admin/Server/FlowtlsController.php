@@ -27,7 +27,13 @@ class FlowtlsController extends Controller
             'server_port' => 'required',
             'tags' => 'nullable|array',
             'rate' => 'required|numeric',
+            // SNI 同时用于伪 ClientHello 外观与内层 QUIC 证书校验的 ServerName
+            // （当「允许不安全=否」时需要它匹配证书域名）。
             'server_name' => 'nullable',
+            // 允许不安全：定义与 anytls 完全一致。
+            //   1 = 是：不校验服务端证书（使用自签名证书时必须选是）
+            //   0 = 否：要求校验证书
+            'insecure' => 'required|in:0,1',
             'up_mbps' => 'nullable|integer|min:0',
             'down_mbps' => 'nullable|integer|min:0',
             // ISN 标记留空表示「按每条密码自动派生」，这是推荐值。

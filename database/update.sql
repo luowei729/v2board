@@ -820,6 +820,7 @@ CREATE TABLE `v2_server_flowtls` (
                                       `show` tinyint(1) NOT NULL DEFAULT '0',
                                       `sort` int(11) DEFAULT NULL,
                                       `server_name` varchar(64) DEFAULT NULL,
+                                      `insecure` tinyint(1) NOT NULL DEFAULT '1' COMMENT '允许不安全: 1=不校验证书(历史默认),0=校验证书(与anytls同义)',
                                       `up_mbps` int(11) NOT NULL DEFAULT '0' COMMENT 'Brutal上行带宽(Mbps)',
                                       `down_mbps` int(11) NOT NULL DEFAULT '0' COMMENT 'Brutal下行带宽(Mbps)',
                                       `isn_mark` int(11) DEFAULT NULL COMMENT 'TCP ISN分流标记,留空按密码派生',
@@ -881,3 +882,12 @@ CHANGE `action_value` `action_value` text NULL AFTER `action`;
 
 ALTER TABLE `v2_server_v2node`
 ADD `trusted_x_forwarded_for` varchar(255) COLLATE 'utf8mb4_general_ci' NULL COMMENT '信任的x-forwarded-for头部' AFTER `network_settings`;
+
+-- FlowTLS 面板表单带「允许不安全」开关，语义与 anytls 一致：
+-- 1=不校验证书（自签证书场景），0=要求校验证书。
+-- 老部署的 v2_server_flowtls 建表时漏了该列，不补的话开关保存后会
+-- 被 Laravel validate 丢掉、刷新页面又变回「否」。
+-- DEFAULT 1：FlowTLS 历史实现一直跳过内层证书校验且服务端默认自签，
+-- 老记录迁过来应保持可用；管理员改用真证书并选「否」保存后才变为 0。
+ALTER TABLE `v2_server_flowtls`
+ADD `insecure` tinyint(1) NOT NULL DEFAULT '1' COMMENT '允许不安全: 1=不校验证书(历史默认),0=校验证书(与anytls同义)' AFTER `server_name`;

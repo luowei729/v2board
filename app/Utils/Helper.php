@@ -515,7 +515,7 @@ class Helper
      * FlowTLS 分享链接。
      *
      * 格式：
-     *   flowtls://<password>@<host>:<port>?sni=..&up_mbps=..&down_mbps=..#<名称>
+     *   flowtls://<password>@<host>:<port>?sni=..&insecure=..&up_mbps=..&down_mbps=..#<名称>
      *
      * 与 anytls:// / hysteria2:// 同构（password 在前、host:port 在后），
      * 这样各家客户端与订阅生成器不需要为新协议特殊处理。
@@ -526,6 +526,9 @@ class Helper
      * 只输出**有值**的参数：客户端对缺失字段会用默认值
      * （带宽默认 1000 Mbps、握手默认 symbolic、UDP 默认开启），
      * 写一个空串反而可能让内核拒绝启动。
+     *
+     * `insecure` 例外：它是布尔三态，必须显式输出 1/0，定义与 anytls 一致：
+     * 1 = 允许不安全/不校验证书，0 = 要求校验证书。
      */
     public static function buildFlowtlsUri($password, $server)
     {
@@ -534,6 +537,9 @@ class Helper
         if (!empty($server['server_name'])) {
             $query['sni'] = $server['server_name'];
         }
+        // 与 anytls 的 insecure 同义：1=不校验证书，0=校验证书。
+        // 列缺失或旧记录沿用历史默认 1（旧版一直不校验），显式选「否」才是 0。
+        $query['insecure'] = ($server['insecure'] ?? 1) == 1 ? 1 : 0;
         if (!empty($server['up_mbps'])) {
             $query['up_mbps'] = (int)$server['up_mbps'];
         }
