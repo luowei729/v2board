@@ -385,14 +385,14 @@ class Singbox
         $array['server'] = $server['host'];
         $array['server_port'] = (int)$server['port'];
         $array['password'] = $password;
-        // 与 anytls 的 tls.insecure 同义：true=不校验，false=校验证书。
-        // FlowTLS 历史实现一直跳过内层证书校验，且服务端默认是自签证书；
-        // 列缺失（未跑迁移）或旧记录为空时沿用历史默认 1，避免升级后所有
-        // 老节点突然校验失败；面板选「否」保存后才是显式 0（严格校验）。
+        // tsubasa 核心不再有内层 QUIC/TLS（外层 AES-128-GCM 已完成逐包加密与鉴权），
+        // 保留 insecure 字段仅作旧配置/订阅兼容。
         $array['insecure'] = ($server['insecure'] ?? 1) == 1 ? true : false;
         if (!empty($server['server_name'])) {
             $array['sni'] = $server['server_name'];
         }
+        // up_mbps 作为可选发送速率上限（0/未填由 tsubasa cc 自动探测带宽）；
+        // down_mbps 仅作旧配置兼容保留。
         if (!empty($server['up_mbps'])) {
             $array['up_mbps'] = (int)$server['up_mbps'];
         }

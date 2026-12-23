@@ -27,13 +27,12 @@ class FlowtlsController extends Controller
             'server_port' => 'required',
             'tags' => 'nullable|array',
             'rate' => 'required|numeric',
-            // SNI 同时用于伪 ClientHello 外观与内层 QUIC 证书校验的 ServerName
-            // （当「允许不安全=否」时需要它匹配证书域名）。
+            // SNI 用于伪 ClientHello 外观（tsubasa 内层不再使用 QUIC/TLS 证书）。
             'server_name' => 'nullable',
-            // 允许不安全：定义与 anytls 完全一致。
-            //   1 = 是：不校验服务端证书（使用自签名证书时必须选是）
-            //   0 = 否：要求校验证书
-            'insecure' => 'required|in:0,1',
+            // 保留字段兼容旧前端/数据库；tsubasa 内层不再校验内层 TLS 证书（外层 AEAD 鉴权），默认 1。
+            'insecure' => 'nullable|in:0,1',
+            // up_mbps 作为可选发送速率上限（0/留空表示由 tsubasa cc 自动探测真实带宽）；
+            // down_mbps 仅作旧配置兼容保留。
             'up_mbps' => 'nullable|integer|min:0',
             'down_mbps' => 'nullable|integer|min:0',
             // ISN 标记留空表示「按每条密码自动派生」，这是推荐值。

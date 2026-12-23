@@ -524,11 +524,10 @@ class Helper
      * 路由层的 user 标识，所以 uuid 必须原样传过去，计费与限速才按用户生效。
      *
      * 只输出**有值**的参数：客户端对缺失字段会用默认值
-     * （带宽默认 1000 Mbps、握手默认 symbolic、UDP 默认开启），
+     * （tsubasa 核心自动探测真实带宽、握手默认 symbolic、UDP 默认开启），
      * 写一个空串反而可能让内核拒绝启动。
      *
-     * `insecure` 例外：它是布尔三态，必须显式输出 1/0，定义与 anytls 一致：
-     * 1 = 允许不安全/不校验证书，0 = 要求校验证书。
+     * `insecure` 仅作旧客户端/订阅格式兼容保留（tsubasa 无内层 TLS）。
      */
     public static function buildFlowtlsUri($password, $server)
     {
