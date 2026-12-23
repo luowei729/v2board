@@ -106808,27 +106808,10 @@ callFlowtls: function(e, t, n) {
                     className: "form-group"
                 },
                 y.a.createElement("label", null, "\u670d\u52a1\u5668\u540d\u79f0\u6307\u793a(sni)"), y.a.createElement(s["a"], {
-                    placeholder: "\u5f53\u8282\u70b9\u5730\u5740\u4e0e\u8bc1\u4e66\u4e0d\u4e00\u81f4\u65f6\u7528\u4e8e\u8bc1\u4e66\u9a8c\u8bc1",
+                    placeholder: "\u4f2a ClientHello \u7684 SNI\uff08\u5916\u5c42\u5916\u89c2\uff09",
                     value: e.server_name,
                     onChange: e=>this.formChange("server_name", e.target.value)
                 })), y.a.createElement("div", {
-                    className: "row"
-                },
-                y.a.createElement("div", {
-                    className: "form-group col-md-6 col-xs-12"
-                },
-                y.a.createElement("label", null, "Brutal \u4e0a\u884c\u5e26\u5bbd (Mbps)"), y.a.createElement(s["a"], {
-                    placeholder: "0 = \u9ed8\u8ba4 1000",
-                    value: e.up_mbps,
-                    onChange: e=>this.formChange("up_mbps", e.target.value)
-                })), y.a.createElement("div", {
-                    className: "form-group col-md-6 col-xs-12"
-                },
-                y.a.createElement("label", null, "Brutal \u4e0b\u884c\u5e26\u5bbd (Mbps)"), y.a.createElement(s["a"], {
-                    placeholder: "0 = \u9ed8\u8ba4 1000",
-                    value: e.down_mbps,
-                    onChange: e=>this.formChange("down_mbps", e.target.value)
-                }))), y.a.createElement("div", {
                     className: "row"
                 }, y.a.createElement("div", {
                     className: "form-group col-md-12 col-xs-12"

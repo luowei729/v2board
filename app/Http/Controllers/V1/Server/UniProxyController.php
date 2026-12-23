@@ -304,11 +304,10 @@ class UniProxyController extends Controller
                 //
                 // isn_mark 留空时两端各自从 password 派生，自动一致；
                 // 只有需要与已冻结的部署对齐时才在这里下发固定值。
+                // tsubasa 核心自动探测真实带宽，不再下发旧版 Brutal 带宽限制。
                 $response = [
                     'server_port' => $this->nodeInfo->server_port,
                     'server_name' => $this->nodeInfo->server_name,
-                    'up_mbps' => (int)$this->nodeInfo->up_mbps,
-                    'down_mbps' => (int)$this->nodeInfo->down_mbps,
                 ];
                 if ((int)$this->nodeInfo->isn_mark > 0) {
                     $response['isn_mark'] = (int)$this->nodeInfo->isn_mark;

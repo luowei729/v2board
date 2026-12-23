@@ -539,13 +539,8 @@ class Helper
         // 与 anytls 的 insecure 同义：1=不校验证书，0=校验证书。
         // 列缺失或旧记录沿用历史默认 1（旧版一直不校验），显式选「否」才是 0。
         $query['insecure'] = ($server['insecure'] ?? 1) == 1 ? 1 : 0;
-        if (!empty($server['up_mbps'])) {
-            $query['up_mbps'] = (int)$server['up_mbps'];
-        }
-        if (!empty($server['down_mbps'])) {
-            $query['down_mbps'] = (int)$server['down_mbps'];
-        }
         // 面板里配了固定 ISN 标记才下发；留空表示两端各自从 password 派生
+        // （tsubasa 核心自动探测路径带宽，不再输出旧版 up_mbps / down_mbps）
         if (!empty($server['isn_mark'])) {
             $query['isn_mark'] = (int)$server['isn_mark'];
         }

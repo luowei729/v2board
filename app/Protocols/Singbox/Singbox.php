@@ -391,14 +391,7 @@ class Singbox
         if (!empty($server['server_name'])) {
             $array['sni'] = $server['server_name'];
         }
-        // up_mbps 作为可选发送速率上限（0/未填由 tsubasa cc 自动探测带宽）；
-        // down_mbps 仅作旧配置兼容保留。
-        if (!empty($server['up_mbps'])) {
-            $array['up_mbps'] = (int)$server['up_mbps'];
-        }
-        if (!empty($server['down_mbps'])) {
-            $array['down_mbps'] = (int)$server['down_mbps'];
-        }
+        // tsubasa 核心自动探测路径真实带宽，不再下发旧版 Brutal 带宽字段。
         return $array;
     }
 
