@@ -891,3 +891,10 @@ ADD `trusted_x_forwarded_for` varchar(255) COLLATE 'utf8mb4_general_ci' NULL COM
 -- 老记录迁过来应保持可用；管理员改用真证书并选「否」保存后才变为 0。
 ALTER TABLE `v2_server_flowtls`
 ADD `insecure` tinyint(1) NOT NULL DEFAULT '1' COMMENT '允许不安全: 1=不校验证书(历史默认),0=校验证书(与anytls同义)' AFTER `server_name`;
+
+-- FlowTLS 传输伪装模式：tcptls（默认 FakeTCP + TLS 1.3）/ h3（QUIC / UDP）。
+-- 服务端默认同端口同时监听 TCP+UDP 双模，此列控制订阅下发给客户端的默认模式，
+-- 客户端也可在本地手动切换。update-flowtls.sh 会经 `php artisan v2board:update`
+-- 自动幂等执行本条语句（已存在该列时报错会被自动忽略）。
+ALTER TABLE `v2_server_flowtls`
+ADD `transport` varchar(16) NOT NULL DEFAULT 'tcptls' COMMENT '传输伪装模式: tcptls(默认FakeTCP+TLS) / h3(QUIC/UDP)' AFTER `server_name`;
