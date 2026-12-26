@@ -536,6 +536,10 @@ class Helper
         if (!empty($server['server_name'])) {
             $query['sni'] = $server['server_name'];
         }
+        // 传输伪装模式：仅在显式为 h3 时写入，留空/tcptls 由客户端默认走 tcptls。
+        if (!empty($server['transport']) && $server['transport'] === 'h3') {
+            $query['transport'] = 'h3';
+        }
         // 与 anytls 的 insecure 同义：1=不校验证书，0=校验证书。
         // 列缺失或旧记录沿用历史默认 1（旧版一直不校验），显式选「否」才是 0。
         $query['insecure'] = ($server['insecure'] ?? 1) == 1 ? 1 : 0;

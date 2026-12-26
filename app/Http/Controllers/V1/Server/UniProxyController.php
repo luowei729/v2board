@@ -308,6 +308,7 @@ class UniProxyController extends Controller
                 $response = [
                     'server_port' => $this->nodeInfo->server_port,
                     'server_name' => $this->nodeInfo->server_name,
+                    'transport' => !empty($this->nodeInfo->transport) ? $this->nodeInfo->transport : 'tcptls',
                 ];
                 if ((int)$this->nodeInfo->isn_mark > 0) {
                     $response['isn_mark'] = (int)$this->nodeInfo->isn_mark;

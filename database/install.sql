@@ -436,6 +436,7 @@ CREATE TABLE `v2_server_flowtls` (
                                       `show` tinyint(1) NOT NULL DEFAULT '0',
                                       `sort` int(11) DEFAULT NULL,
                                       `server_name` varchar(64) DEFAULT NULL,
+                                      `transport` varchar(16) NOT NULL DEFAULT 'tcptls' COMMENT '传输伪装模式: tcptls(默认FakeTCP+TLS) / h3(QUIC/UDP)',
                                       `insecure` tinyint(1) NOT NULL DEFAULT '1' COMMENT '允许不安全: 1=不校验证书(历史默认),0=校验证书(与anytls同义)',
                                       `up_mbps` int(11) NOT NULL DEFAULT '0' COMMENT 'Brutal上行带宽(Mbps)',
                                       `down_mbps` int(11) NOT NULL DEFAULT '0' COMMENT 'Brutal下行带宽(Mbps)',

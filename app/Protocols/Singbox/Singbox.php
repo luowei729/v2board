@@ -391,6 +391,9 @@ class Singbox
         if (!empty($server['server_name'])) {
             $array['sni'] = $server['server_name'];
         }
+        if (!empty($server['transport']) && in_array($server['transport'], ['tcptls', 'h3'], true)) {
+            $array['transport'] = $server['transport'];
+        }
         // tsubasa 核心自动探测路径真实带宽，不再下发旧版 Brutal 带宽字段。
         return $array;
     }

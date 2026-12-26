@@ -106298,6 +106298,7 @@ callFlowtls: function(e, t, n) {
                 this.state = {
                     server: this.props.record || {
                         insecure: 0,
+                        transport: "tcptls",
                         rate: 1
                     },
                     visible: !1,
@@ -106601,6 +106602,7 @@ callFlowtls: function(e, t, n) {
                 this.state = {
                     server: this.props.record || {
                         insecure: 0,
+                        transport: "tcptls",
                         rate: 1
                     },
                     visible: !1,
@@ -106812,6 +106814,24 @@ callFlowtls: function(e, t, n) {
                     value: e.server_name,
                     onChange: e=>this.formChange("server_name", e.target.value)
                 })), y.a.createElement("div", {
+                    className: "form-group"
+                },
+                y.a.createElement("label", null, "\u4f20\u8f93\u4f2a\u88c5\u6a21\u5f0f"), y.a.createElement(N["a"], {
+                    value: e.transport || "tcptls",
+                    style: {
+                        width: "100%"
+                    },
+                    onChange: e=>this.formChange("transport", e)
+                },
+                y.a.createElement(N["a"].Option, {
+                    key: "tcptls",
+                    value: "tcptls"
+                },
+                "tcptls (FakeTCP + TLS \u9ed8\u8ba4)"), y.a.createElement(N["a"].Option, {
+                    key: "h3",
+                    value: "h3"
+                },
+                "h3 (QUIC / UDP)"))), y.a.createElement("div", {
                     className: "row"
                 }, y.a.createElement("div", {
                     className: "form-group col-md-12 col-xs-12"
