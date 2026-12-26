@@ -106831,7 +106831,11 @@ callFlowtls: function(e, t, n) {
                     key: "h3",
                     value: "h3"
                 },
-                "h3 (QUIC / UDP)"))), y.a.createElement("div", {
+                "h3 (QUIC / HTTP3 + SNI)"), y.a.createElement(N["a"].Option, {
+                    key: "udp",
+                    value: "udp"
+                },
+                "udp (\u7eaf\u52a0\u5bc6UDP \u65e0QUIC\u7279\u5f81)"))), y.a.createElement("div", {
                     className: "row"
                 }, y.a.createElement("div", {
                     className: "form-group col-md-12 col-xs-12"

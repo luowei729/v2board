@@ -29,9 +29,9 @@ class FlowtlsController extends Controller
             'rate' => 'required|numeric',
             // SNI 用于伪 ClientHello 外观（tsubasa 内层不再使用 QUIC/TLS 证书）。
             'server_name' => 'nullable',
-            // 传输伪装模式：tcptls（默认，FakeTCP + TLS 1.3）/ h3（UDP + QUIC/HTTP3）。
-            // 服务端默认同时监听 TCP+UDP 双模，此字段控制订阅下发给客户端的默认模式，用户也可手动切换。
-            'transport' => 'nullable|in:tcptls,h3',
+            // 传输伪装模式：tcptls（默认 FakeTCP+TLS）/ h3（QUIC/HTTP3 + SNI）/ udp（无 QUIC 特征纯加密 UDP）。
+            // 服务端默认同端口同时支持三模，此字段控制订阅下发给客户端的默认模式，用户也可手动切换。
+            'transport' => 'nullable|in:tcptls,h3,udp',
             // 保留字段兼容旧前端/数据库；tsubasa 内层不再校验内层 TLS 证书（外层 AEAD 鉴权），默认 1。
             'insecure' => 'nullable|in:0,1',
             // up_mbps 作为可选发送速率上限（0/留空表示由 tsubasa cc 自动探测真实带宽）；
