@@ -30,7 +30,10 @@ class ClientController extends Controller
             $servers = $serverService->getAvailableServers($user);
             $protocol = null;
             if ($flag) {
-                if (!strpos($flag, 'sing')) {
+                // 识别 sing-box 与 LkzBox 客户端：直接走新版 Singbox 订阅（含 flowtls 三模与 hysteria v1/v2），
+                // 避免落入仅支持旧协议的 Clash/通用分支导致 flowtls 节点被过滤。
+                $isSingboxFamily = strpos($flag, 'sing') !== false || strpos($flag, 'lkzbox') !== false;
+                if (!$isSingboxFamily) {
                     $this->setSubscribeInfoToServers($servers, $user);
                     foreach (array_reverse(glob(app_path('Protocols') . '/*.php')) as $file) {
                         $file = 'App\\Protocols\\' . basename($file, '.php');
@@ -40,12 +43,14 @@ class ClientController extends Controller
                         }
                     }
                 }
-                if ($protocol === null && strpos($flag, 'sing') !== false) {
+                if ($protocol === null && $isSingboxFamily) {
                     $version = null;
                     if (preg_match('/sing-box\s+([0-9.]+)/i', $flag, $matches)) {
                         $version = $matches[1];
                     }
-                    if (!is_null($version) && $version >= '1.12.0') {
+                    // LkzBox 固定内置 FlowTLS sing-box 1.14+，直接返回新版格式；
+                    // 其余 sing-box 客户端改用 version_compare 避免字符串比较误判（如 1.9.0 >= 1.12.0）。
+                    if (strpos($flag, 'lkzbox') !== false || (!is_null($version) && version_compare($version, '1.12.0', '>='))) {
                         $protocol = Singbox::class;
                     } else {
                         $protocol = SingboxOld::class;
