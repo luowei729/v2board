@@ -65,6 +65,9 @@ class ClashMeta
                 case 'hysteria2':
                     $proxyConfig = $this->buildHysteria2($user['uuid'], $item);
                     break;
+                case 'flowtls':
+                    $proxyConfig = self::buildFlowtls($user['uuid'], $item);
+                    break;
                 default:
                     continue 2;
             }
@@ -505,6 +508,31 @@ class ClashMeta
         if (isset($server['obfs'])){
             $array['obfs'] = $server['obfs'];
             $array['obfs-password'] = $server['obfs_password'];
+        }
+        return $array;
+    }
+
+    /**
+     * 生成 FlowTLS Clash 节点配置（供 KWall / PassWall / LkzBox 等支持 FlowTLS 的 Clash 订阅解析器消费）。
+     */
+    public static function buildFlowtls($password, $server)
+    {
+        $array = [
+            'name' => $server['name'],
+            'type' => 'flowtls',
+            'server' => $server['host'],
+            'port' => (int)$server['port'],
+            'password' => $password,
+            'udp' => true,
+        ];
+        if (!empty($server['server_name'])) {
+            $array['sni'] = $server['server_name'];
+        }
+        if (!empty($server['transport']) && in_array($server['transport'], ['tcptls', 'h3', 'udp'], true)) {
+            $array['transport'] = $server['transport'];
+        }
+        if (!empty($server['handshake']) && in_array($server['handshake'], ['symbolic', 'none'], true)) {
+            $array['handshake'] = $server['handshake'];
         }
         return $array;
     }
